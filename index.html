@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>¿En serio quieres ser mi San Valentín? ❤️</title>
+<title>Para ti ❤️</title>
 
 <style>
 *{
 margin:0;
 padding:0;
 box-sizing:border-box;
-font-family:'Segoe UI',sans-serif;
+font-family: 'Segoe UI', sans-serif;
 }
 
 body{
@@ -18,43 +18,105 @@ height:100vh;
 display:flex;
 justify-content:center;
 align-items:center;
-background:radial-gradient(circle at center,#ffe6f0,#ffccd5,#ffc2d1);
+background:black;
 overflow:hidden;
 }
 
-/* TARJETA */
-.card{
-background:white;
-padding:60px;
-border-radius:30px;
-text-align:center;
-width:680px;
+/* VIDEO FONDO */
+#bgVideo{
+position:fixed;
+width:100%;
+height:100%;
+object-fit:cover;
+z-index:-2;
+filter:brightness(0.5);
+}
+
+/* ESCENA 3D */
+.scene{
+perspective:1500px;
+}
+
+/* SOBRE */
+.envelope{
 position:relative;
-box-shadow:0 40px 90px rgba(0,0,0,0.3);
-animation:fadeIn 1s ease forwards;
+width:340px;
+height:220px;
+background:#f8d7da;
+border-radius:6px;
+cursor:pointer;
+transform-style:preserve-3d;
+transition:1.2s cubic-bezier(.65,-0.4,.2,1.5);
+box-shadow:0 20px 40px rgba(0,0,0,0.4);
 }
 
-/* IMAGEN GRANDE */
-.card img{
-width:500px; /* significativamente más grande */
-border-radius:25px;
-margin-bottom:30px;
-box-shadow:0 25px 50px rgba(0,0,0,0.2);
+/* TAPA */
+.flap{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#ff4d6d;
+clip-path:polygon(0 0, 50% 60%, 100% 0);
+transform-origin:top;
+transition:1.2s cubic-bezier(.65,-0.4,.2,1.5);
 }
 
-h2{
-font-size:32px;
-margin-bottom:25px;
-color:#ff4d6d;
+/* SELLO CORAZÓN */
+.seal{
+position:absolute;
+top:85px;
+left:50%;
+transform:translateX(-50%);
+font-size:40px;
+animation:beat 1s infinite;
+}
+
+@keyframes beat{
+0%{transform:translateX(-50%) scale(1);}
+50%{transform:translateX(-50%) scale(1.15);}
+100%{transform:translateX(-50%) scale(1);}
+}
+
+/* HOJA */
+.letter{
+position:absolute;
+width:320px;
+background:white;
+padding:25px;
+border-radius:15px;
+top:20px;
+left:10px;
+transform:translateY(100%);
+transition:1.4s ease;
+box-shadow:0 15px 30px rgba(0,0,0,0.3);
+opacity:0;
+}
+
+.letter img{
+width:180px;
+border-radius:12px;
+margin-bottom:15px;
+}
+
+/* ANIMACIONES AL ABRIR */
+.open .flap{
+transform:rotateX(-180deg);
+}
+
+.open .letter{
+transform:translateY(-120px);
+opacity:1;
 }
 
 /* BOTONES */
 button{
-padding:15px 35px;
+padding:10px 20px;
 border:none;
-border-radius:40px;
-font-size:20px;
-margin:20px;
+border-radius:25px;
+font-size:16px;
+margin:10px;
 cursor:pointer;
 transition:0.3s;
 }
@@ -62,64 +124,88 @@ transition:0.3s;
 .si{
 background:#ff4d6d;
 color:white;
-box-shadow:0 0 20px rgba(255,77,109,0.6);
+box-shadow:0 0 15px rgba(255,77,109,0.6);
 }
 
 .si:hover{
-transform:scale(1.15);
+transform:scale(1.1);
 }
 
 .no{
 background:#ccc;
 position:absolute;
 }
-
-/* ANIMACIÓN */
-@keyframes fadeIn{
-from{opacity:0; transform:scale(0.9);}
-to{opacity:1; transform:scale(1);}
-}
 </style>
 </head>
 <body>
 
-<div class="card" id="card">
+<video id="bgVideo" loop>
+<source src="fondo.mp4" type="video/mp4">
+</video>
 
-<img src="imagen2.jpg">
+<div class="scene">
+<div class="envelope" id="carta">
+<div class="flap"></div>
+<div class="seal">❤️</div>
 
-<h2>¿En serio quieres ser mi San Valentín? 💖</h2>
+<div class="letter" id="mensaje">
+<center>
+<img src="imagen.jpg">
+<h2>¿Quieres ser mi San Valentín? 💞👉👈</h2>
+<p>Prometo hacerte muy feliz 💕</p>
 
-<button class="si" onclick="irFlores()">Sí 💕</button>
+<button class="si" onclick="irLink()">Sí 💞</button>
 <button class="no" id="noBtn">No 😢</button>
-
+</center>
 </div>
 
+</div>
+</div>
+
+<audio id="musica" src="musica.mp3"></audio>
+
 <script>
+const carta = document.getElementById("carta");
+const video = document.getElementById("bgVideo");
+const musica = document.getElementById("musica");
 
-function irFlores(){
-window.location.href="flores.html";
-}
+carta.addEventListener("click", function(){
 
-/* BOTÓN NO IMPOSIBLE DENTRO DE LA TARJETA */
-const noBtn = document.getElementById("noBtn");
-const card = document.getElementById("card");
+carta.classList.add("open");
 
-noBtn.addEventListener("click", function(e){
-e.preventDefault();
+/* ACTIVAR SONIDO DEL VIDEO */
+video.muted = false;
+video.play();
 
-const cardRect = card.getBoundingClientRect();
-const btnRect = noBtn.getBoundingClientRect();
+/* ACTIVAR MÚSICA */
+musica.play();
 
-const maxX = cardRect.width - btnRect.width - 30;
-const maxY = cardRect.height - btnRect.height - 30;
-
-const randomX = Math.random() * maxX;
-const randomY = Math.random() * maxY;
-
-noBtn.style.left = randomX + "px";
-noBtn.style.top = randomY + "px";
 });
 
+/* BOTÓN NO IMPOSIBLE PERO DENTRO DE LA CARTA */
+const noBtn = document.getElementById("noBtn");
+const cartaContainer = document.getElementById("mensaje");
+
+noBtn.addEventListener("click", function(e){
+    e.preventDefault();
+
+    const cartaRect = cartaContainer.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+
+    const maxX = cartaRect.width - btnRect.width - 20;
+    const maxY = cartaRect.height - btnRect.height - 20;
+
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+
+    noBtn.style.position = "absolute";
+    noBtn.style.left = randomX + "px";
+    noBtn.style.top = randomY + "px";
+});
+
+function irLink(){
+window.location.href="https://fabrizziog21.github.io/Feliz-san-valentin-amorshito-2/";
+}
 </script>
 
 </body>
